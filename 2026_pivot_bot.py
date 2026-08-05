@@ -47,8 +47,8 @@ PIVOT_CONFIGS = [
         "pvwindow": 3,
         "topic_id": "31",  # Điền ID Topic Telegram nếu dùng Supergroup, không thì để None
     },
-    {"symbol": "xauusdt", "timeframe": "5m", "pvwindow": 3, "topic_id": "31"},
-    {"symbol": "solusdt", "timeframe": "5m", "pvwindow": 2, "topic_id": "31"},
+    {"symbol": "paxgusdt", "timeframe": "5m", "pvwindow": 3, "topic_id": "31"},
+    # {"symbol": "solusdt", "timeframe": "5m", "pvwindow": 2, "topic_id": "31"},
 ]
 
 df_storage = {}  # Lưu trữ dữ liệu dạng: df_storage["btcusdt_15m"]
@@ -147,7 +147,7 @@ def plot_pivot_chart(
 ):
     """Vẽ biểu đồ nến kèm mũi tên Đỉnh/Đáy Pivot"""
     try:
-        df_chart = df.tail(60).copy().reset_index(drop=True)
+        df_chart = df.tail(160).copy().reset_index(drop=True)
         df_chart["date_num"] = mdates.date2num(df_chart["local_time"])
 
         fig, ax = plt.subplots(figsize=(12, 6))
@@ -195,7 +195,7 @@ def plot_pivot_chart(
                 xy=(row["date_num"], row["High"] * 1.001),
                 xytext=(row["date_num"], row["High"] * 1.005),
                 arrowprops=dict(
-                    facecolor="green", shrink=0.05, headwidth=7, headlength=8
+                    facecolor="green", shrink=0.05, headwidth=7, headlength=6
                 ),
             )
 

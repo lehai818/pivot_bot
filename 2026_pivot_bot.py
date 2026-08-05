@@ -1,12 +1,11 @@
 # %% [markdown]
-# NOTE: **Code cải tiến dùng API và websocket của binance**
+# NOTE: **Code cải tiến dùng API và websocket của binance (Tương thích Python 3.8+)**
 
 # %%
 import os
 from dotenv import load_dotenv
 import asyncio
 import json
-import os
 import time
 from datetime import datetime, timedelta
 import matplotlib.dates as mdates
@@ -30,9 +29,6 @@ TELEGRAM_CHAT_ID = os.getenv("Channel")
 
 # Thử in ra kiểm tra xem code đã đọc được chưa
 print(f"đã hoàn thành việc import token")
-
-# %%
-
 
 # %%
 
@@ -340,6 +336,9 @@ async def binance_pivot_websocket():
         f"wss://stream.binance.com:9443/stream?streams={'/'.join(active_streams)}"
     )
 
+    # Lấy event loop hiện tại (Dành cho Python 3.8)
+    loop = asyncio.get_event_loop()
+
     while True:
         try:
             async with websockets.connect(
@@ -402,15 +401,15 @@ async def binance_pivot_websocket():
                                 cfg["symbol"].lower() == symbol
                                 and cfg["timeframe"] == tf
                             ):
-                                # Chạy kiểm tra Pivot trên một thread riêng để tránh nghẽn WebSocket
-                                asyncio.create_task(
-                                    asyncio.to_thread(
-                                        process_pivot_check,
-                                        symbol,
-                                        tf,
-                                        cfg["pvwindow"],
-                                        cfg["topic_id"],
-                                    )
+                                # 👉 SỬA ĐỔI DÀNH CHO PYTHON 3.8:
+                                # Dùng loop.run_in_executor thay thế cho asyncio.to_thread
+                                loop.run_in_executor(
+                                    None,
+                                    process_pivot_check,
+                                    symbol,
+                                    tf,
+                                    cfg["pvwindow"],
+                                    cfg["topic_id"],
                                 )
 
         except Exception as e:
@@ -422,17 +421,17 @@ async def binance_pivot_websocket():
 # 8. HÀM RUN MAIN AN TOÀN
 # ==========================================
 def run_pivot_bot():
-    """Hàm khởi chạy Bot an toàn cho Jupyter / Terminal"""
+    """Hàm khởi chạy Bot an toàn cho Jupyter / Terminal trên Python 3.8"""
     print("🚀 Initializing Binance Pivot Multi-Stream Bot...")
     try:
-        loop = asyncio.get_running_loop()
+        loop = asyncio.get_event_loop()
         if loop.is_running():
             asyncio.create_task(binance_pivot_websocket())
-    except RuntimeError:
+        else:
+            loop.run_until_complete(binance_pivot_websocket())
+    except Exception as e:
         asyncio.run(binance_pivot_websocket())
 
 
 if __name__ == "__main__":
     run_pivot_bot()
-
-

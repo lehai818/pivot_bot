@@ -43,8 +43,8 @@ TELEGRAM_CHAT_ID = TELEGRAM_CHAT_ID
 PIVOT_CONFIGS = [
     {
         "symbol": "btcusdt",
-        "timeframe": "5m",
-        "pvwindow": 3,
+        "timeframe": "15m",
+        "pvwindow": 4,
         "topic_id": "31",  # Điền ID Topic Telegram nếu dùng Supergroup, không thì để None
     },
     {"symbol": "paxgusdt", "timeframe": "5m", "pvwindow": 3, "topic_id": "31"},
